@@ -34,7 +34,36 @@ canvas{flex:1;width:100%;display:block}
 #ov{overflow-y:auto}
 #mu{font:inherit;font-size:11px;padding:6px 10px;border:0;border-radius:8px;background:#352a6b;color:var(--ink)}
 #hud{align-items:center}
-#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;background:rgba(15,8,40,.78);padding:24px;line-height:1.6}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;background:radial-gradient(120% 80% at 50% 0%,rgba(60,30,120,.92),rgba(10,6,30,.96));padding:20px 16px;line-height:1.6}
+#ov .scr{width:min(360px,100%);display:flex;flex-direction:column;align-items:stretch;gap:14px;margin:auto 0}
+#ov .top{display:flex;justify-content:space-between;align-items:center}
+#ov .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.35);border:2px solid rgba(255,212,71,.5);border-radius:999px;padding:6px 14px 6px 8px;font-size:12px;color:#ffd447}
+#ov .cdot{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffe082 0 45%,#ffb300 46%);box-shadow:inset 0 0 0 2px #c78a00;flex:none}
+#ov .ib{width:44px;height:44px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.12);box-shadow:none;border-radius:12px}
+#ov .ib svg{width:22px;height:22px}
+#ov .logo{font-size:30px;line-height:1.15;color:#ffd447;text-shadow:0 4px 0 #8f2a12,0 8px 18px rgba(0,0,0,.5);margin:6px 0 0}
+#ov .logo small{display:block;font-size:11px;color:#7efff0;text-shadow:none;margin-top:10px;letter-spacing:0}
+#ov .worlds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ov .wc{position:relative;text-align:left;padding:12px;border-radius:14px;box-shadow:0 4px 0 rgba(0,0,0,.35);border:3px solid transparent;font-size:11px;line-height:1.5;color:#fff;min-height:72px;display:flex;flex-direction:column;justify-content:space-between}
+#ov .wc b{font-size:12px}
+#ov .wc span{font-size:9px;opacity:.85}
+#ov .wc.sel{border-color:#ffd447;transform:translateY(-2px)}
+#ov .wc.lk{filter:grayscale(.85) brightness(.75)}
+#ov .wc.lk::after{content:'';position:absolute;right:10px;top:10px;width:14px;height:12px;border-radius:2px;background:#fff;opacity:.85;box-shadow:0 -7px 0 -3px #fff}
+#ov .info{background:rgba(255,138,128,.15);border:2px dashed #ff8a80;border-radius:12px;padding:10px;font-size:10px;color:#ffcdd2}
+#ov .play{font-size:22px;padding:20px;border-radius:18px;background:linear-gradient(#ff7a4d,#ff5a36);box-shadow:0 7px 0 #8f2a12,0 12px 24px rgba(255,90,54,.35);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+#ov .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#ov .mb{font-size:9px;padding:12px 4px;border-radius:14px;background:#352a6b;box-shadow:0 5px 0 #120b2c;display:flex;flex-direction:column;align-items:center;gap:6px}
+#ov .mb svg{width:24px;height:24px}
+#ov .mb.gold{background:#ffb300;color:#1b1240;box-shadow:0 5px 0 #a06d00}
+#ov .card{background:rgba(255,255,255,.08);border-radius:16px;padding:14px;font-size:11px;text-align:left;display:flex;flex-direction:column;gap:8px}
+#ov .card .ln{display:flex;justify-content:space-between;gap:10px}
+#ov .big{font-size:26px;color:#fff}
+#ov .new{color:#7efff0;animation:pulse 1s infinite}
+#ov .sec{background:#352a6b;box-shadow:0 5px 0 #120b2c;font-size:12px}
+#ov .tg2{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px}
+#ov .tg2 button{font-size:10px;padding:10px 12px;min-width:110px;background:#00c853;box-shadow:0 4px 0 #00792f}
 #ov h1{font-size:26px;margin:0;color:#ffd447}
 #ov button{font:inherit;font-size:14px;padding:16px 24px;border:0;border-radius:12px;background:var(--accent);color:#fff;box-shadow:0 5px 0 #8f2a12}
 #ov p{margin:0;font-size:11px;max-width:330px}
@@ -150,11 +179,11 @@ function reset(){
  stars=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*2000,s:Math.random()*2+1}));
 }
 function start(){initAudio();stepI=0;reset();for(const k in tp)delete tp[k];keys.l=keys.r=keys.j=0;running=true;$('ov').style.display='none'}
-function over(){running=false;sfx.over();const h=height();if(h>best){best=h;try{localStorage.setItem(WD?'bp_best'+WD:'bp_best',best)}catch(e){}}
+function over(){running=false;sfx.over();const h=height(),isNew=h>best;if(isNew){best=h;try{localStorage.setItem(WD?'bp_best'+WD:'bp_best',best)}catch(e){}}
  $('be').textContent='Rekord '+best;
- const bonus=Math.floor(h/10),earn=runC+bonus;SV.coins+=earn;let nw='';
- for(let w=1;w<4;w++)if(!SV.unl[w]&&UNL[w].w===WD&&h>=UNL[w].h){SV.unl[w]=1;nw+='<br><span style="color:#7efff0">NEUE WELT: '+WN[w]+'!</span>'}
- saveSV();showOv('LAVA!','Höhe: '+h+' · Rekord: '+best+'<br><span style="color:#ffd447">+'+earn+' Münzen</span> ('+runC+' gesammelt + '+bonus+' Höhenbonus)'+nw,'NOCHMAL')}
+ const bonus=Math.floor(h/10),earn=runC+bonus;SV.coins+=earn;const nw=[];
+ for(let w=1;w<4;w++)if(!SV.unl[w]&&UNL[w].w===WD&&h>=UNL[w].h){SV.unl[w]=1;nw.push(w)}
+ saveSV();lastRes={h,isNew,bonus,earn,runC,nw};showOver()}
 const height=()=>{const h=Math.max(0,Math.round(-P.y/10));if(!(P.mh>=h))P.mh=h;return P.mh};
 
 function feathers(x,y,c){for(let i=0;i<10;i++)fx.push({x,y,vx:Math.random()*6-3,vy:Math.random()*4-3,l:25,c})}
@@ -184,10 +213,11 @@ function birdsStep(){
   for(const b of birds)if(!b.fl&&Math.abs(sh.x-b.x)<18&&Math.abs(sh.y-b.y)<16){b.fl=1;b.vx=Math.sign(b.vx||1)*3;sh.l=0;sfx.scare();feathers(b.x,b.y,'#c9c9e0')}}
  shots=shots.filter(x=>x.l>0)}
 function step(){
- const acc=1.2,max=5.4;
+ const acc=0.75,max=3.9;
  if(P.stun>0){P.stun--;P.vx*=0.97}else{if(keys.l){P.vx-=acc;P.face=-1}if(keys.r){P.vx+=acc;P.face=1}
  if(!keys.l&&!keys.r)P.vx*=0.75;}
  if(!P.stun)P.vx=Math.max(-max,Math.min(max,P.vx));
+ if(autoJ&&P.g&&!P.stun&&!P.jet){jumpBuf=8;jh=16}
  if(jumpBuf>0)jumpBuf--;if(coyote>0)coyote--;
  if(jumpBuf&&coyote){P.vy=P.sj?-16.1:-12.5;coyote=0;jumpBuf=0;sfx.jump()}
  else if(jumpBuf===7&&!coyote&&P.dj>0){P.vy=-11.4;P.dj--;jumpBuf=0;sfx.dj();showDj();for(let i=0;i<10;i++)fx.push({x:P.x+12,y:P.y+P.h,vx:Math.random()*4-2,vy:Math.random()*2,l:20})}
@@ -394,7 +424,7 @@ function astro(x,y,d){const suit='#eceff1';
  ctx.fillStyle='#ff7043';ctx.fillRect(x+5,y+18,14,2);ctx.fillStyle='#ef5350';ctx.fillRect(x+9,y+14,3,3);
  ctx.fillStyle=suit;ctx.beginPath();ctx.arc(x+12,y+8,9,0,7);ctx.fill();ctx.strokeStyle='#b0bec5';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle=P.sj?'#ffc107':'#4fc3f7';ctx.beginPath();ctx.ellipse(x+12+2*d,y+8,6,4.5,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(x+12+2*d-3,y+6,3,2)}
-const SPEED=0.8;let accT=0,lastT=0,camP=0,lavaP=0,camC=0,lavaC=0;
+const SPEED=0.7;let accT=0,lastT=0,camP=0,lavaP=0,camC=0,lavaC=0;
 const groups=()=>[blocks,birds,nuts,shots,fx,coinsArr];
 function snap(){P.px=P.x;P.py=P.y;camP=camY;lavaP=lava;for(const g of groups())for(const o of g){o.px=o.x;o.py=o.y}}
 function lerpAll(a){camC=camY;lavaC=lava;camY=camP+(camY-camP)*a;lava=lavaP+(lava-lavaP)*a;
@@ -425,40 +455,70 @@ for(const ev of['pointerup','pointercancel'])area.addEventListener(ev,up);
 const km={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j'};
 addEventListener('keydown',e=>{const k=km[e.code];if(k){e.preventDefault();if(!running&&k==='j')return start();set(k,1)}});
 addEventListener('keyup',e=>{const k=km[e.code];if(k)set(k,0)});
+let autoJ=false;try{autoJ=localStorage.getItem('bp_auto')==='1'}catch(e){}
 let tapMode=false;try{tapMode=localStorage.getItem('bp_tap')==='1'}catch(e){}
 const WN=['DSCHUNGEL','NINJA','WELTRAUM','MONEY'];
 const WTXT=['Der Affe springt über Baumstämme. Gefahren: Dornen, morsche Stämme, Kokosnüsse und Vögel. Waffe: Steinschleuder (Y).',
  'Der Ninja springt über Bambus. Gefahren: Stacheln, morscher Bambus, fallende Dachziegel und Drachen-Ninjas. Waffe: Wurfsterne (✶).',
  'Der Astronaut springt über Metall-Plattformen. Gefahren: Strom-Stacheln, rostige Plattformen, Meteoriten und UFOs. Waffe: Laser-Blaster (⌁).',
  'Der Hustler springt über Geldbündel, hinten läuft der Aktienkurs. Gefahren: Schulden-Stacheln, Falschgeld, fallende Crash-Kerzen und fliegende Rechnungen. Waffe: Münz-Werfer ($).'];
-let lockSel=-1,ovArgs=['PARKOUR','','START'];
-function showOv(head,sub,btn){ovArgs=[head,sub,btn];
- const lk=lockSel>0&&!SV.unl[lockSel]?UNL[lockSel]:null;
- $('ov').innerHTML='<h1>'+head+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'<p class="cn">Münzen: '+SV.coins+'</p>'
-  +'<div class="wsel">'+WN.map((n,i)=>'<button class="wb'+(i===WD?' sel':'')+(SV.unl[i]?'':' lk')+'" data-w="'+i+'">'+n+'</button>').join('')+'</div>'
-  +(lk?'<p style="color:#ff8a80">'+WN[lockSel]+' ist gesperrt.<br>Erreiche Höhe '+lk.h+' in '+WN[lk.w]+'<br>oder kaufe sie für '+lk.c+' Münzen.</p><button class="buy" id="bw"'+(SV.coins<lk.c?' disabled':'')+'>FREISCHALTEN ('+lk.c+')</button>'
-      :'<p>'+WTXT[WD]+'</p>')
-  +'<p style="color:#7efff0">⇈ Doppelsprung · Jetpack · <span style="color:#ffd447">? Power-Würfel</span> · Münzen sammeln</p><p>'+(tapMode?'Tippen':'Nach oben wischen')+' = springen<br>Finger halten + zur Seite wischen = laufen</p><button id="go">'+btn+'</button><div class="wsel"><button class="sm" id="shop">SHOP</button><button class="tgl">TAG / NACHT</button><button class="tgl" id="ctl">SPRINGEN: '+(tapMode?'TIPPEN':'WISCHEN')+'</button></div>';
- $('go').onclick=start;bindTg();
- $('ctl').onclick=e=>{e.stopPropagation();tapMode=!tapMode;try{localStorage.setItem('bp_tap',tapMode?'1':'0')}catch(_){}showOv(head,sub,btn)};
- $('shop').onclick=()=>showShop();
- if(lk)$('bw').onclick=()=>{if(SV.coins>=lk.c){SV.coins-=lk.c;SV.unl[lockSel]=1;saveSV();sfx.power();setWorld(lockSel);lockSel=-1;showOv(head,sub,btn)}};
- for(const b of document.querySelectorAll('.wb'))b.onclick=()=>{const w=+b.dataset.w;if(SV.unl[w]){lockSel=-1;setWorld(w)}else lockSel=w;showOv(head,sub,btn)};
- $('ov').style.display='flex';$('ov').scrollTop=0}
+let lockSel=-1,lastScr=()=>showMenu();
+const WCOL=['linear-gradient(135deg,#43a047,#1b5e20)','linear-gradient(135deg,#e53946,#7a1f1f)','linear-gradient(135deg,#5c6bc0,#1a237e)','linear-gradient(135deg,#00c853,#0b3d1f)'];
+const ICO={menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.5 11h10l2-8H6.2"/><circle cx="9" cy="19.5" r="1.6"/><circle cx="17" cy="19.5" r="1.6"/></svg>',
+ set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+ help:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg>'};
+function bestOf(w){try{return +localStorage.getItem(w?'bp_best'+w:'bp_best')||0}catch(e){return 0}}
+function topBar(){return '<div class="top"><div class="badge"><i class="cdot"></i>'+SV.coins+'</div><button class="ib" id="snd" aria-label="Ton an oder aus">'+(muted?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>')+'</button></div>'}
+function bindTop(again){$('snd').onclick=e=>{e.stopPropagation();muted=!muted;try{localStorage.setItem('bp_mute',muted?'1':'0')}catch(_){}initAudio();applyMute();again()}}
+function worldsHTML(){return '<div class="worlds">'+WN.map((n,i)=>{const u=SV.unl[i];return '<button class="wc'+(i===WD?' sel':'')+(u?'':' lk')+'" data-w="'+i+'" style="background:'+WCOL[i]+'"><b>'+n+'</b><span>'+(u?'Rekord '+bestOf(i):'Höhe '+UNL[i].h+' in '+WN[UNL[i].w]+'<br>oder '+UNL[i].c+' Münzen')+'</span></button>'}).join('')+'</div>'}
+function lockHTML(){const lk=lockSel>0&&!SV.unl[lockSel]?UNL[lockSel]:null;if(!lk)return'';
+ return '<div class="info">'+WN[lockSel]+' ist gesperrt. Erreiche Höhe '+lk.h+' in '+WN[lk.w]+' oder schalte sie frei.</div><button class="buy" id="bw"'+(SV.coins<lk.c?' disabled':'')+'>FREISCHALTEN · '+lk.c+' MÜNZEN</button>'}
+function bindWorlds(again){
+ for(const b of document.querySelectorAll('.wc'))b.onclick=()=>{const w=+b.dataset.w;if(SV.unl[w]){lockSel=-1;setWorld(w)}else lockSel=w;again()};
+ const bw=$('bw');if(bw)bw.onclick=()=>{const lk=UNL[lockSel];if(SV.coins>=lk.c){SV.coins-=lk.c;SV.unl[lockSel]=1;saveSV();sfx.power();setWorld(lockSel);lockSel=-1;again()}}}
+function bindRow(){$('shop').onclick=()=>showShop();$('setb').onclick=()=>showSettings();$('help').onclick=()=>showHelp()}
+const ROW='<div class="row3"><button class="mb gold" id="shop">'+ICO.shop+'SHOP</button><button class="mb" id="setb">'+ICO.set+'OPTIONEN</button><button class="mb" id="help">'+ICO.help+'ANLEITUNG</button></div>';
+function scr(html){$('ov').innerHTML='<div class="scr">'+html+'</div>';$('ov').style.display='flex';$('ov').scrollTop=0}
+function showMenu(){lastScr=showMenu;
+ scr(topBar()+'<h1 class="logo">BLOCK<br>PARKOUR<small>Wie hoch kommst du?</small></h1>'+worldsHTML()+lockHTML()+'<button class="play" id="go">▶ SPIELEN</button>'+ROW);
+ $('go').onclick=start;bindTop(showMenu);bindWorlds(showMenu);bindRow()}
+let lastRes=null;
+function showOver(){const R=lastRes;lastScr=showOver;
+ scr(topBar()+'<h1 class="logo">LAVA!</h1><div class="card"><div class="ln"><span>HÖHE</span><span>REKORD</span></div><div class="ln"><b class="big">'+R.h+'</b><b class="big">'+best+'</b></div>'+(R.isNew?'<div class="new">NEUER REKORD!</div>':'')+'</div>'
+  +'<div class="card"><div class="ln"><span>Gesammelt</span><span>'+R.runC+'</span></div><div class="ln"><span>Höhenbonus</span><span>'+R.bonus+'</span></div><div class="ln" style="color:#ffd447"><b>MÜNZEN</b><b>+'+R.earn+'</b></div>'+R.nw.map(w=>'<div class="new">NEUE WELT: '+WN[w]+'!</div>').join('')+'</div>'
+  +'<button class="play" id="go">↻ NOCHMAL</button><div class="row3"><button class="mb" id="menu">'+ICO.menu+'MENÜ</button><button class="mb gold" id="shop">'+ICO.shop+'SHOP</button><button class="mb" id="setb">'+ICO.set+'OPTIONEN</button></div>');
+ $('go').onclick=start;bindTop(showOver);$('menu').onclick=showMenu;$('shop').onclick=()=>showShop();$('setb').onclick=()=>showSettings()}
+function showSettings(){const back=lastScr;
+ const draw=()=>{scr('<h1 class="logo" style="font-size:22px">OPTIONEN</h1><div class="card">'
+  +'<div class="tg2"><span>Hintergrund</span><button id="o1">'+(isDay?'TAG':'NACHT')+'</button></div>'
+  +'<div class="tg2"><span>Springen</span><button id="o2">'+(tapMode?'TIPPEN':'WISCHEN')+'</button></div>'
+  +'<div class="tg2"><span>Auto-Springen</span><button id="o4">'+(autoJ?'AN':'AUS')+'</button></div>'+'<div class="tg2"><span>Ton</span><button id="o3">'+(muted?'AUS':'AN')+'</button></div></div><button class="sec" id="bk">ZURÜCK</button>');
+  $('o1').onclick=()=>{toggleDay();draw()};
+  $('o2').onclick=()=>{tapMode=!tapMode;try{localStorage.setItem('bp_tap',tapMode?'1':'0')}catch(_){}draw()};
+  $('o4').onclick=()=>{autoJ=!autoJ;try{localStorage.setItem('bp_auto',autoJ?'1':'0')}catch(_){}draw()};
+  $('o3').onclick=()=>{muted=!muted;try{localStorage.setItem('bp_mute',muted?'1':'0')}catch(_){}initAudio();applyMute();draw()};
+  $('bk').onclick=()=>back()};draw()}
+function showHelp(){const back=lastScr;
+ scr('<h1 class="logo" style="font-size:22px">ANLEITUNG</h1><div class="card"><b>Ziel</b>Spring so hoch wie möglich. Die Lava steigt – nicht stehen bleiben!</div>'
+  +'<div class="card"><b>Steuerung</b>'+(autoJ?'Auto-Springen ist an: die Figur springt von selbst<br>':(tapMode?'Tippen':'Nach oben wischen')+' = springen<br>')+'Finger halten + zur Seite wischen = laufen<br>In der Luft nochmal = Doppelsprung</div>'
+  +'<div class="card"><b>'+WN[WD]+'</b>'+WTXT[WD]+'</div>'
+  +'<div class="card"><b>Items</b><span style="color:#7efff0">⇈ Doppelsprung</span><span>Jetpack: fliegt hoch</span><span style="color:#ffd447">? Power-Würfel: Schild, Supersprung, Lava-Stopp</span><span>Münzen: im Shop ausgeben</span></div><button class="sec" id="bk">ZURÜCK</button>');
+ $('bk').onclick=()=>back()}
+function showOv(){showMenu()}
 function showShop(){
  const rows=UPS.map(u=>{const l=SV.up[u.k],mx=l>=u.c.length,c=u.c[l];return '<div class="row"><div><b>'+u.n+'</b> '+(u.c.length>1?'Stufe '+l+'/'+u.c.length:(l?'gekauft':''))+'<br><small>'+u.d+'</small></div><button class="buy" data-u="'+u.k+'"'+(mx||SV.coins<c?' disabled':'')+'>'+(mx?'MAX':c)+'</button></div>'}).join('')
   +HATS.map((h,i)=>{const own=SV.hats[i],eq=SV.hat===i;return '<div class="row"><div><b>'+h.n+'</b><br><small>'+(i?'Hut für alle Figuren':'Ohne Hut spielen')+'</small></div><button class="buy" data-h="'+i+'"'+(eq||(!own&&SV.coins<h.c)?' disabled':'')+'>'+(eq?'AN':own?'ANZIEHEN':h.c)+'</button></div>'}).join('');
- $('ov').innerHTML='<h1>SHOP</h1><p class="cn">Münzen: '+SV.coins+'</p><div class="shop">'+rows+'</div><button id="bk">ZURÜCK</button>';
+ scr('<div class="top"><div class="badge"><i class="cdot"></i>'+SV.coins+'</div></div><h1 class="logo" style="font-size:22px">SHOP</h1><div class="shop" style="width:100%">'+rows+'</div><button class="sec" id="bk">ZURÜCK</button>');
  for(const b of document.querySelectorAll('[data-u]'))b.onclick=()=>{const u=UPS.find(x=>x.k===b.dataset.u),l=SV.up[u.k],c=u.c[l];if(c!==undefined&&SV.coins>=c){SV.coins-=c;SV.up[u.k]=l+1;saveSV();sfx.pick();showShop()}};
  for(const b of document.querySelectorAll('[data-h]'))b.onclick=()=>{const i=+b.dataset.h;if(SV.hats[i]){SV.hat=i}else if(SV.coins>=HATS[i].c){SV.coins-=HATS[i].c;SV.hats[i]=1;SV.hat=i;sfx.pick()}saveSV();showShop()};
- $('bk').onclick=()=>showOv(...ovArgs);$('ov').scrollTop=0}
+ $('bk').onclick=()=>lastScr();$('ov').scrollTop=0}
 function setWorld(w){WD=w;try{localStorage.setItem('bp_world',w)}catch(_){}loadBest();applyDay()}
 function loadBest(){best=0;try{best=+localStorage.getItem(WD?'bp_best'+WD:'bp_best')||0}catch(e){}$('be').textContent='Rekord '+best}
 let isDay=false;try{isDay=localStorage.getItem('bp_day')==='1'}catch(e){}
 function applyDay(){$('wrap').classList.toggle('day',isDay);$('wrap').style.setProperty('--hud',[isDay?'#1e5631':'#1b1240',isDay?'#8c2f1f':'#3a1220',isDay?'#26307a':'#0d0b26',isDay?'#1b5e20':'#0b1a12'][WD]);$('tg').textContent=isDay?'☀':'☾'}
 function toggleDay(e){if(e)e.stopPropagation();isDay=!isDay;try{localStorage.setItem('bp_day',isDay?'1':'0')}catch(_){}applyDay()}
 function bindTg(){for(const b of document.querySelectorAll('.tgl'))b.onclick=toggleDay}
-$('tg').addEventListener('pointerdown',e=>e.stopPropagation());$('tg').onclick=toggleDay;bindTg();applyDay();loadBest();showOv('PARKOUR','','START');
+$('tg').addEventListener('pointerdown',e=>e.stopPropagation());$('tg').onclick=toggleDay;bindTg();applyDay();loadBest();showMenu();
 window.__day=()=>isDay;
 const mu=$('mu');mu.addEventListener('pointerdown',e=>e.stopPropagation());
 mu.onclick=e=>{e.stopPropagation();muted=!muted;try{localStorage.setItem('bp_mute',muted?'1':'0')}catch(_){}initAudio();applyMute()};
